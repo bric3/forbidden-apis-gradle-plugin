@@ -1,6 +1,6 @@
 # forbidden-apis Gradle plugins
 
-[![Build](https://github.com/bric3/forbidden-apis-check/actions/workflows/build.yaml/badge.svg)](https://github.com/bric3/forbidden-apis-check/actions/workflows/build.yaml)
+[![Build](https://github.com/bric3/forbidden-apis-gradle-plugin/actions/workflows/build.yaml/badge.svg)](https://github.com/bric3/forbidden-apis-gradle-plugin/actions/workflows/build.yaml)
 
 Gradle plugin running [forbiddenapis](https://github.com/policeman-tools/forbidden-apis), which checks bytecode for invocations of 
 forbidden method, field and class signatures.
