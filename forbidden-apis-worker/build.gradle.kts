@@ -14,7 +14,7 @@ java {
     }
 }
 
-// The work action runs in the daemon or in a worker process on the configured launcher, down to Java 8.
+// The configured worker launcher can run on Java 8.
 // The release of `compileJava` also sets the JVM version attribute of the published variants; tests stay on 17.
 tasks.compileJava {
     options.release = 8

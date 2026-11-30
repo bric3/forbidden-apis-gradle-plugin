@@ -156,7 +156,7 @@ abstract class CheckForbiddenApis : DefaultTask(), PatternFilterable, Verificati
     @get:Classpath
     abstract val forbiddenApisClasspath: ConfigurableFileCollection
 
-    /** JVM running the checks in a worker process; when absent, the checks run in the Gradle daemon. */
+    /** JVM running the checks in a worker process. Defaults to the Gradle daemon's Java installation. */
     @get:Nested
     @get:Optional
     abstract val javaLauncher: Property<JavaLauncher>
