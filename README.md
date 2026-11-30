@@ -73,7 +73,8 @@ forbiddenApis {
 
 ### Differences with the upstream plugin
 
-- Properties are lazy: append with `add()`, `addAll()` or `from()`. Before Gradle 10 (gradle/gradle#23637), `+=` only works on file collections in the Kotlin DSL.
+- Properties are lazy: append with `add()`, `addAll()` or `from()`. Before Gradle 10 (gradle/gradle#23637), 
+  `+=` operator only works on file collections in the Kotlin DSL.
 - Extension defaults apply to every `CheckForbiddenApis` task, not only to the source set tasks.
 - `targetCompatibility` defaults to the `--release` of the source set compilation, then to `java.targetCompatibility`.
 
@@ -100,13 +101,14 @@ replacement in the main plugin, usually the lazy property with the same name.
 ./gradlew build
 ```
 
-`build` runs the unit tests and the TestKit functional tests, on Gradle 9.0.0 and on the current version. The test running the checks on a Java 8 launcher needs a Java 8 home:
+`build` runs the unit tests and the TestKit functional tests, on Gradle 9.0.0 and on the current version. 
+Gradle needs a  Java 8 toolchain to exercise running forbiddenapis on that JDK. 
+
+If needed, use the property below to select a specific Java 8 installation.
 
 ```shell
 ./gradlew build -Pforbiddenapis.test.java8Home=/path/to/jdk8
 ```
-
-`check` also verifies the license header of the source files; `./gradlew applyLicenses` adds it to new files.
 
 ## License
 

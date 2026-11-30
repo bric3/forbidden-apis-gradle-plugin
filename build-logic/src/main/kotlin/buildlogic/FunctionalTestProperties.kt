@@ -5,7 +5,6 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.process.CommandLineArgumentProvider
@@ -27,15 +26,14 @@ abstract class FunctionalTestProperties : CommandLineArgumentProvider {
     @get:Input
     abstract val gradleVersions: ListProperty<String>
 
-    /** Optional Java 8 home, enables the tests running the checker on a Java 8 launcher. */
+    /** Java 8 home passed to the TestKit build that checks the configured launcher. */
     @get:Input
-    @get:Optional
     abstract val java8Home: Property<String>
 
     override fun asArguments(): Iterable<String> = buildList {
         add("-Dforbiddenapis.test.repository=${forbiddenApisRepository.singleFile.absolutePath}")
         add("-Dforbiddenapis.test.overrideVersion=${overrideForbiddenApisVersion.get()}")
         add("-Dforbiddenapis.test.gradleVersions=${gradleVersions.get().joinToString(",")}")
-        java8Home.orNull?.let { add("-Dforbiddenapis.test.java8Home=$it") }
+        add("-Dforbiddenapis.test.java8Home=${java8Home.get()}")
     }
 }

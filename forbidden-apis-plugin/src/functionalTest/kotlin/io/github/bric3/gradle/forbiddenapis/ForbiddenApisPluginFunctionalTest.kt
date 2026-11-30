@@ -225,9 +225,8 @@ class ForbiddenApisPluginFunctionalTest {
 
     @Test
     fun `runs the checks on the configured java launcher`() {
-        val java8Home = TestEnvironment.java8Home
-        assertThat(java8Home != null) // project setup should ensure java 8 launcher can be asserte
-        build.file("gradle.properties", "org.gradle.java.installations.paths=${File(java8Home!!).invariantSeparatorsPath}")
+        val java8Home = checkNotNull(TestEnvironment.java8Home) { "The functional test task must supply a Java 8 home" }
+        build.file("gradle.properties", "org.gradle.java.installations.paths=${File(java8Home).invariantSeparatorsPath}")
         build.javaProject(
             """
             java {

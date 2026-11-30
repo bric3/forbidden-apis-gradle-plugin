@@ -17,7 +17,6 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # Java 8 runs the functional test using a Java 8 launcher; the last version becomes JAVA_HOME and runs Gradle.
           java-version: |
             8
             17
@@ -25,4 +24,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build
-        run: ./gradlew build -Pforbiddenapis.test.java8Home="$JAVA_HOME_8_X64"
+        run: ./gradlew build
