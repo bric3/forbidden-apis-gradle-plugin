@@ -9,11 +9,12 @@ The workflow authenticates to the Plugin Portal with an API key, stored as two r
 
 1. Log in to [plugins.gradle.org](https://plugins.gradle.org) with the `bric3` GitHub account.
    The Portal accepts the `io.github.bric3` plugin id prefix only from this GitHub account.
-2. Open the _API Keys_ tab of the account page, and generate a key. The Portal shows a key and a secret.
+2. Open the _API Keys_ tab of the account page, and generate a publishing key. The Portal shows a key and a secret.
 3. Store them as repository secrets:
    ```shell
-   gh secret set GRADLE_PUBLISH_KEY
-   gh secret set GRADLE_PUBLISH_SECRET
+   gh auth switch --user bric3
+   gh secret set GRADLE_PUBLISH_KEY --repo bric3/forbidden-apis-gradle-plugin
+   gh secret set GRADLE_PUBLISH_SECRET --repo bric3/forbidden-apis-gradle-plugin
    ```
 
 To validate the publication locally with `./gradlew publishPlugins --validate-only`, set the same values as
