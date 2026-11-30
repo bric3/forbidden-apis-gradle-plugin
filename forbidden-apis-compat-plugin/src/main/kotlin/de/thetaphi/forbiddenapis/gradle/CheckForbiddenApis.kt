@@ -32,6 +32,7 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.VerificationTask
 import org.gradle.api.tasks.util.PatternFilterable
 import org.gradle.api.tasks.util.PatternSet
+import org.gradle.kotlin.dsl.submit
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.workers.WorkerExecutor
 import java.net.URL
@@ -253,7 +254,9 @@ open class CheckForbiddenApis @Inject constructor(
             throw missingClassesDirsOrClasspath()
         }
         workerExecutor.forbiddenApisQueue(forbiddenApisClasspath, null)
-            .submit(ForbiddenApisWorkAction::class.java) { copyTo(this) }
+            .submit(ForbiddenApisWorkAction::class) {
+                copyTo(this)
+            }
     }
 
     internal fun useForbiddenApisClasspath(classpath: Any) {

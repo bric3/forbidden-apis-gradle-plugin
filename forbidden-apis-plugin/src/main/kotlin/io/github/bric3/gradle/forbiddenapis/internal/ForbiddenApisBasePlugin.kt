@@ -14,9 +14,12 @@ import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.LibraryElements
 import org.gradle.api.attributes.Usage
 import org.gradle.api.plugins.JavaBasePlugin
+import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.named
+import org.gradle.kotlin.dsl.withType
 import org.gradle.util.GradleVersion
 import java.util.Properties
+import kotlin.jvm.java
 
 /**
  * Shared by the main and compat plugins: resolution of forbiddenapis, and conventions of [CheckForbiddenApis] tasks.
@@ -27,7 +30,7 @@ abstract class ForbiddenApisBasePlugin : Plugin<Project> {
         if (GradleVersion.current() < MIN_GRADLE_VERSION) {
             throw GradleException("The forbidden-apis plugin requires at least $MIN_GRADLE_VERSION, running version is ${GradleVersion.current()}")
         }
-        project.pluginManager.apply(JavaBasePlugin::class.java)
+        project.pluginManager.apply(JavaBasePlugin::class)
 
         val forbiddenApis = project.configurations.dependencyScope(TOOL_CONFIGURATION_NAME) {
             description = "The forbiddenapis library used by the forbidden-apis checks."
@@ -45,7 +48,7 @@ abstract class ForbiddenApisBasePlugin : Plugin<Project> {
             }
         }
 
-        project.tasks.withType(CheckForbiddenApis::class.java).configureEach {
+        project.tasks.withType<CheckForbiddenApis>().configureEach {
             forbiddenApisClasspath.from(toolClasspath)
             reportFile.convention(project.layout.buildDirectory.file("reports/forbiddenApis/$name.txt"))
         }

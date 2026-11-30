@@ -8,7 +8,6 @@ package io.github.bric3.gradle.forbiddenapis
 
 import org.assertj.core.api.Assertions.assertThat
 import org.gradle.testkit.runner.TaskOutcome
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -227,7 +226,7 @@ class ForbiddenApisPluginFunctionalTest {
     @Test
     fun `runs the checks on the configured java launcher`() {
         val java8Home = TestEnvironment.java8Home
-        assumeTrue(java8Home != null, "forbiddenapis.test.java8Home is not set")
+        assertThat(java8Home != null) // project setup should ensure java 8 launcher can be asserte
         build.file("gradle.properties", "org.gradle.java.installations.paths=${File(java8Home!!).invariantSeparatorsPath}")
         build.javaProject(
             """

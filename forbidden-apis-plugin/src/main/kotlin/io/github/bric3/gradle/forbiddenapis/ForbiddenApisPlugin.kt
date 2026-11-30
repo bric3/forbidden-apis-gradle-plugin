@@ -15,6 +15,12 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.kotlin.dsl.apply
+import org.gradle.kotlin.dsl.create
+import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.named
+import org.gradle.kotlin.dsl.register
+import org.gradle.kotlin.dsl.withType
 
 /**
  * Registers a [CheckForbiddenApis] task per source set, the `forbiddenApis` lifecycle task running them
@@ -23,13 +29,13 @@ import org.gradle.api.tasks.compile.JavaCompile
 abstract class ForbiddenApisPlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
-        project.pluginManager.apply(ForbiddenApisBasePlugin::class.java)
+        project.pluginManager.apply(ForbiddenApisBasePlugin::class)
 
-        val extension = project.extensions.create(FORBIDDEN_APIS_EXTENSION_NAME, CheckForbiddenApisExtension::class.java)
+        val extension = project.extensions.create<CheckForbiddenApisExtension>(FORBIDDEN_APIS_EXTENSION_NAME)
         extension.applyConventions()
 
         // Registered before the source set tasks, so it runs before their own configuration action.
-        project.tasks.withType(CheckForbiddenApis::class.java).configureEach {
+        project.tasks.withType<CheckForbiddenApis>().configureEach {
             useDefaultsOf(extension)
         }
 
@@ -38,10 +44,12 @@ abstract class ForbiddenApisPlugin : Plugin<Project> {
             group = JavaBasePlugin.VERIFICATION_GROUP
         }
 
-        val java = project.extensions.getByType(JavaPluginExtension::class.java)
+        val java = project.extensions.getByType<JavaPluginExtension>()
         java.sourceSets.configureEach {
             val sourceSet = this
-            val sourceSetTask = project.tasks.register(sourceSet.getTaskName(FORBIDDEN_APIS_TASK_NAME, null), CheckForbiddenApis::class.java) {
+            val sourceSetTask = project.tasks.register<CheckForbiddenApis>(
+                sourceSet.getTaskName(FORBIDDEN_APIS_TASK_NAME, null)
+            ) {
                 description = "Runs forbidden-apis checks on '${sourceSet.name}' classes."
                 classesDirs.from(sourceSet.output.classesDirs)
                 classpath.from(sourceSet.compileClasspath)
@@ -93,7 +101,7 @@ abstract class ForbiddenApisPlugin : Plugin<Project> {
 
     /** The `--release` of the source set compilation, else the Java target compatibility. */
     private fun Project.targetCompatibilityOf(sourceSet: SourceSet, java: JavaPluginExtension): Provider<String> =
-        tasks.named(sourceSet.compileJavaTaskName, JavaCompile::class.java)
+        tasks.named<JavaCompile>(sourceSet.compileJavaTaskName)
             .flatMap { it.options.release }
             .map { it.toString() }
             .orElse(provider { java.targetCompatibility.forbiddenApisTargetVersion() })

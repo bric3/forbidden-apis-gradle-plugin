@@ -14,6 +14,11 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaBasePlugin
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.kotlin.dsl.apply
+import org.gradle.kotlin.dsl.create
+import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.register
+import org.gradle.kotlin.dsl.withType
 import org.gradle.util.GradleVersion
 
 /**
@@ -31,12 +36,12 @@ open class ForbiddenApisPlugin : Plugin<Project> {
 
     @Deprecated("Replaced by $MAIN_PLUGIN_CLASS.apply.")
     override fun apply(project: Project) {
-        project.pluginManager.apply(ForbiddenApisBasePlugin::class.java)
+        project.pluginManager.apply(ForbiddenApisBasePlugin::class)
 
-        val extension = project.extensions.create(FORBIDDEN_APIS_EXTENSION_NAME, CheckForbiddenApisExtension::class.java, project)
+        val extension = project.extensions.create<CheckForbiddenApisExtension>(FORBIDDEN_APIS_EXTENSION_NAME, project)
 
         val toolClasspath = project.configurations.named(ForbiddenApisBasePlugin.TOOL_CLASSPATH_CONFIGURATION_NAME)
-        project.tasks.withType(CheckForbiddenApis::class.java).configureEach {
+        project.tasks.withType<CheckForbiddenApis>().configureEach {
             useForbiddenApisClasspath(toolClasspath)
         }
 
@@ -45,14 +50,19 @@ open class ForbiddenApisPlugin : Plugin<Project> {
             group = JavaBasePlugin.VERIFICATION_GROUP
         }
 
-        val java = project.extensions.getByType(JavaPluginExtension::class.java)
+        val java = project.extensions.getByType<JavaPluginExtension>()
         java.sourceSets.configureEach {
             val sourceSet = this
-            val sourceSetTask = project.tasks.register(sourceSet.getTaskName(FORBIDDEN_APIS_TASK_NAME, null), CheckForbiddenApis::class.java) {
+            val sourceSetTask = project.tasks.register<CheckForbiddenApis>(
+                sourceSet.getTaskName(FORBIDDEN_APIS_TASK_NAME, null)
+            ) {
                 description = "Runs forbidden-apis checks on '${sourceSet.name}' classes."
                 classesDirs = sourceSet.output.classesDirs
                 classpath = sourceSet.compileClasspath
-                conventionsFrom(extension, project.provider { java.targetCompatibility.forbiddenApisTargetVersion() })
+                conventionsFrom(
+                    extension,
+                    project.provider { java.targetCompatibility.forbiddenApisTargetVersion() }
+                )
             }
             forbiddenApis.configure {
                 dependsOn(sourceSetTask)

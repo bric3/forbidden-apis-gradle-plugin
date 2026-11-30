@@ -2,10 +2,12 @@
 assertj = "3.27.7"
 forbiddenapis = "3.11"
 junit = "6.1.3"
+plugin-publish = "2.2.1"
 yumi-licenser = "4.0.0"
 
 [libraries]
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 forbiddenapis = { module = "de.thetaphi:forbiddenapis", version.ref = "forbiddenapis" }
 # Plugin marker coordinates, used by build-logic.
+plugin-publish-plugin = { module = "com.gradle.plugin-publish:com.gradle.plugin-publish.gradle.plugin", version.ref = "plugin-publish" }
 yumi-licenser-plugin = { module = "dev.yumi.gradle.licenser:dev.yumi.gradle.licenser.gradle.plugin", version.ref = "yumi-licenser" }

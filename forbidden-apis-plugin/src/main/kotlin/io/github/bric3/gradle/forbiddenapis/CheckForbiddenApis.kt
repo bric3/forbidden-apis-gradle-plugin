@@ -37,6 +37,7 @@ import org.gradle.api.tasks.VerificationTask
 import org.gradle.api.tasks.util.PatternFilterable
 import org.gradle.api.tasks.util.PatternSet
 import org.gradle.jvm.toolchain.JavaLauncher
+import org.gradle.kotlin.dsl.submit
 import org.gradle.work.NormalizeLineEndings
 import org.gradle.workers.WorkerExecutor
 import java.net.URL
@@ -53,8 +54,12 @@ abstract class CheckForbiddenApis : DefaultTask(), PatternFilterable, Verificati
 
     init {
         // URL contents are not tracked, a task reading them must run every time.
-        outputs.cacheIf("no signatures URLs are used") { (it as CheckForbiddenApis).signaturesURLs.get().isEmpty() }
-        outputs.upToDateWhen { (it as CheckForbiddenApis).signaturesURLs.get().isEmpty() }
+        outputs.cacheIf("no signatures URLs are used") {
+            (it as CheckForbiddenApis).signaturesURLs.get().isEmpty()
+        }
+        outputs.upToDateWhen {
+            (it as CheckForbiddenApis).signaturesURLs.get().isEmpty()
+        }
     }
 
     /** Directories with the class files to check. The plugin uses the source set output. */
@@ -174,7 +179,9 @@ abstract class CheckForbiddenApis : DefaultTask(), PatternFilterable, Verificati
     @TaskAction
     fun checkForbidden() {
         workerExecutor.forbiddenApisQueue(forbiddenApisClasspath, javaLauncher.orNull)
-            .submit(ForbiddenApisWorkAction::class.java) { copyTo(this) }
+            .submit(ForbiddenApisWorkAction::class) {
+                copyTo(this)
+            }
     }
 
     @Suppress("DEPRECATION")

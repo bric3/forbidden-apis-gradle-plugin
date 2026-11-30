@@ -7,7 +7,8 @@ description = "Gradle plugin exposing the upstream forbidden-apis plugin API, ru
 
 dependencies {
     implementation(project(":forbidden-apis-plugin"))
-    implementation(project(":forbidden-apis-worker"))
+    // The worker classes are bundled in the forbidden-apis-plugin jar.
+    compileOnly(project(":forbidden-apis-worker"))
 }
 
 kotlin {
@@ -23,6 +24,7 @@ gradlePlugin {
             implementationClass = "de.thetaphi.forbiddenapis.gradle.ForbiddenApisPlugin"
             displayName = "forbidden-apis (upstream compatible)"
             description = "The upstream forbidden-apis plugin API, running on the io.github.bric3.gradle.forbidden-apis plugin."
+            tags = listOf("forbidden-apis", "forbiddenapis", "static-analysis", "bytecode", "code-quality")
         }
     }
 }
