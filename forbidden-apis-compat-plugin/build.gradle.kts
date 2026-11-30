@@ -1,3 +1,5 @@
+import org.gradle.plugin.compatibility.compatibility
+
 plugins {
     id("org.gradle.kotlin.kotlin-dsl")
     id("buildlogic.gradle-plugin")
@@ -25,6 +27,11 @@ gradlePlugin {
             displayName = "forbidden-apis (upstream compatible)"
             description = "The upstream forbidden-apis plugin API, running on the io.github.bric3.gradle.forbidden-apis plugin."
             tags = listOf("forbidden-apis", "forbiddenapis", "static-analysis", "bytecode", "code-quality")
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 }

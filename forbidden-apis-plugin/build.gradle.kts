@@ -1,3 +1,5 @@
+import org.gradle.plugin.compatibility.compatibility
+
 plugins {
     id("org.gradle.kotlin.kotlin-dsl")
     id("buildlogic.gradle-plugin")
@@ -50,6 +52,11 @@ gradlePlugin {
             displayName = "forbidden-apis"
             description = "Checks bytecode for invocations of forbidden API signatures, using forbiddenapis."
             tags = listOf("forbidden-apis", "forbiddenapis", "static-analysis", "bytecode", "code-quality")
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 }
