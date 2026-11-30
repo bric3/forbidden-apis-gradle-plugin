@@ -5,6 +5,7 @@ import org.gradle.util.GradleVersion
 plugins {
     `java-gradle-plugin`
     `jvm-test-suite`
+    id("com.gradle.plugin-publish")
     id("buildlogic.license")
 }
 
@@ -75,6 +76,8 @@ testing {
 val functionalTest = testing.suites.named<JvmTestSuite>("functionalTest")
 
 gradlePlugin {
+    website = "https://github.com/bric3/forbidden-apis-gradle-plugin"
+    vcsUrl = "https://github.com/bric3/forbidden-apis-gradle-plugin.git"
     testSourceSet(functionalTest.get().sources)
 }
 

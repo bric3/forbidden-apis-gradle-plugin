@@ -20,7 +20,7 @@ Both require Gradle 9.0 or later.
 ```Gradle Kotlin DSL
 plugins {
     java
-    id("io.github.bric3.gradle.forbidden-apis") version "0.1.0-SNAPSHOT"
+    id("io.github.bric3.gradle.forbidden-apis") version "0.1.0"
 }
 
 repositories {
@@ -84,7 +84,7 @@ and the convention mapping between the extension and the source set tasks. Repla
 
 ```groovy
 plugins {
-    id 'io.github.bric3.gradle.forbidden-apis-compat' version '0.1.0-SNAPSHOT'
+    id 'io.github.bric3.gradle.forbidden-apis-compat' version '0.1.0'
 }
 ```
 

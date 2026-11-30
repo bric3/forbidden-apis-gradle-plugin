@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The semver plugin computes the version, and the changelog lists the commits, from the full history and the tags.
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          # Java 8 runs the functional test using a Java 8 launcher; the last version becomes JAVA_HOME and runs Gradle.
+          java-version: |
+            8
+            17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Portal versions are immutable, the version must be the pushed tag. On the tagged commit, without
+      # `semver.stage` or `semver.scope`, the semver plugin uses the tag version.
+      - name: Check version
+        run: |
+          ./gradlew -q :printSemver
+          version=$(head -n 1 build/semver/version.txt)
+          if [ "$version" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::Computed version '$version' does not match tag '$GITHUB_REF_NAME'"
+            exit 1
+          fi
+
+      - name: Build and publish
+        run: ./gradlew build publishPlugins -Pforbiddenapis.test.java8Home="$JAVA_HOME_8_X64"
+        env:
+          GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
+          GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
+
+      - name: Changelog
+        run: |
+          # The first release has no previous tag, its changelog lists the whole history.
+          if previous=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null); then
+            range="$previous..$GITHUB_REF_NAME"
+          else
+            range="$GITHUB_REF_NAME"
+          fi
+          {
+            echo "## Features"
+            git log --format='- %s (%h)' -E --grep='^feat(\(.*\))?!?:' "$range"
+            echo
+            echo "## Fixes"
+            git log --format='- %s (%h)' -E --grep='^fix(\(.*\))?!?:' "$range"
+            echo
+            echo "## Other changes"
+            git log --format='- %s (%h)' -E --invert-grep --grep='^(feat|fix)(\(.*\))?!?:' "$range"
+          } > notes.md
+
+      - name: GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
