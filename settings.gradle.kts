@@ -19,7 +19,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "forbidden-apis-check"
+rootProject.name = "forbidden-apis-gradle-plugin"
 
 include(
     "forbidden-apis-worker",
