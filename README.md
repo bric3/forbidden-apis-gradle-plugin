@@ -15,6 +15,13 @@ forbidden method, field and class signatures.
 
 Both require Gradle 9.0 or later.
 
+> [!NOTE]
+> Why a separate plugin? 
+> 
+> * The original forbidden-apis repo is still using `ant` as a build tool, which would be tricky to maintain, leading to more complexity.
+> * The target Gradle version is old, 3.x, supporting new Gradle versions with providers would have required other upgrades first.
+> It felt to me too much of a hassle to contribute there. Even for a small jar exec wrapper.
+
 ## Usage
 
 ```Gradle Kotlin DSL
